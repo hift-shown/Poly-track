@@ -192,13 +192,11 @@ function update(dt) {
 
     // Steering
     let steering = 0;
-
     if (keys['a'] || keys['arrowleft']) {
-        steering = -1;
+    steering = 1;
     }
-
     if (keys['d'] || keys['arrowright']) {
-        steering = 1;
+    steering = -1;
     }
 
     car.position.x += steering * steeringSpeed * dt *
