@@ -338,6 +338,40 @@ function update(dt) {
         `SPEED: ${Math.round(speed * 3.6)} KM/H`;
 }
 
+
+// =====================================
+// MENU SYSTEM
+// =====================================
+
+let gameStarted = false;
+
+const mainMenu = document.getElementById('main-menu');
+const worldMenu = document.getElementById('world-menu');
+const hud = document.getElementById('hud');
+
+// Initial camera position
+camera.position.set(0, 6, -11);
+camera.lookAt(0, 1, 7);
+
+// PLAY button
+document.getElementById('play-button').addEventListener('click', () => {
+    mainMenu.classList.add('hidden');
+    worldMenu.classList.remove('hidden');
+});
+
+// BACK button
+document.getElementById('back-button').addEventListener('click', () => {
+    worldMenu.classList.add('hidden');
+    mainMenu.classList.remove('hidden');
+});
+
+// Select Green Countryside
+document.getElementById('countryside-button').addEventListener('click', () => {
+    worldMenu.classList.add('hidden');
+    hud.style.display = 'block';
+    gameStarted = true;
+});
+
 // =====================================
 // MAIN LOOP
 // =====================================
@@ -347,7 +381,10 @@ function animate() {
 
     const dt = Math.min(clock.getDelta(), 0.05);
 
-    update(dt);
+    if (gameStarted) {
+        update(dt);
+    }
+
     renderer.render(scene, camera);
 }
 
