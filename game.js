@@ -776,28 +776,28 @@ function update(dt) {
 // =====================================
 
 // Start when the car moves from its starting position
-if (
-    !raceTimerStarted &&
-    car.position.distanceTo(raceStartPosition) > 0.001
-) {
-    raceTimerStarted = true;
-    raceStartTime = performance.now();
-}
+    if (
+        !raceTimerStarted &&
+        car.position.distanceTo(raceStartPosition) > 0.001
+    ) {
+        raceTimerStarted = true;
+        raceStartTime = performance.now();
+    }
 
 // Display elapsed time
-if (raceTimerStarted) {
+    if (raceTimerStarted) {
 
-    const elapsedTime = performance.now() - raceStartTime;
+        const elapsedTime = performance.now() - raceStartTime;
 
-    const minutes = Math.floor(elapsedTime / 60000);
-    const seconds = Math.floor((elapsedTime % 60000) / 1000);
-    const milliseconds = Math.floor(elapsedTime % 1000);
+        const minutes = Math.floor(elapsedTime / 60000);
+        const seconds = Math.floor((elapsedTime % 60000) / 1000);
+        const milliseconds = Math.floor(elapsedTime % 1000);
 
-    timerDisplay.textContent =
-        `TIME: ${String(minutes).padStart(2, '0')}:` +
-        `${String(seconds).padStart(2, '0')}.` +
-        `${String(milliseconds).padStart(3, '0')}`;
-}
+        timerDisplay.textContent =
+            `TIME: ${String(minutes).padStart(2, '0')}:` +
+            `${String(seconds).padStart(2, '0')}.` +
+            `${String(milliseconds).padStart(3, '0')}`;
+    }
 }
 // =====================================
 // MENU SYSTEM
