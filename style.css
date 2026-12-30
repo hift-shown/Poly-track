@@ -1,1 +1,39 @@
 
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+}
+
+#game-container {
+    width: 100vw;
+    height: 100vh;
+}
+
+canvas {
+    display: block;
+}
+
+#hud {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    color: white;
+    text-shadow: 2px 2px 4px black;
+    pointer-events: none;
+}
+
+#hud h1 {
+    font-size: 28px;
+    margin-bottom: 12px;
+}
+
+#hud p {
+    margin-top: 8px;
+    font-size: 15px;
+}
