@@ -8,6 +8,7 @@
 body {
     overflow: hidden;
     font-family: Arial, sans-serif;
+    background: #17283d;
 }
 
 #game-container {
@@ -19,7 +20,144 @@ canvas {
     display: block;
 }
 
+/* MENU SCREENS */
+
+.screen {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+        linear-gradient(
+            rgba(10, 25, 40, 0.65),
+            rgba(10, 25, 40, 0.85)
+        );
+    color: white;
+    text-align: center;
+}
+
+.hidden {
+    display: none;
+}
+
+.menu-content,
+.world-content {
+    width: min(90%, 750px);
+}
+
+.menu-content h1 {
+    font-size: clamp(48px, 10vw, 90px);
+    letter-spacing: 8px;
+    text-shadow: 0 5px 15px #000;
+}
+
+.subtitle {
+    color: #a9c9e5;
+    letter-spacing: 5px;
+    margin: 15px 0 45px;
+    font-size: 13px;
+}
+
+#play-button,
+#back-button {
+    border: none;
+    padding: 16px 65px;
+    font-size: 20px;
+    font-weight: bold;
+    color: white;
+    background: #1678e8;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: 0.2s;
+}
+
+#play-button:hover,
+#back-button:hover {
+    background: #3996ff;
+    transform: scale(1.05);
+}
+
+.menu-version {
+    margin-top: 55px;
+    color: #8298ad;
+    font-size: 11px;
+    letter-spacing: 3px;
+}
+
+/* WORLD SELECTION */
+
+.world-content h1 {
+    font-size: clamp(28px, 5vw, 45px);
+    letter-spacing: 3px;
+}
+
+.world-content .subtitle {
+    margin-bottom: 30px;
+}
+
+.world-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.world-card {
+    min-height: 150px;
+    padding: 18px 10px;
+    border: 2px solid #526b82;
+    border-radius: 10px;
+    background: #263d55;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+}
+
+.world-card.available {
+    border-color: #36a4ff;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.world-card.available:hover {
+    background: #315b7e;
+    transform: translateY(-4px);
+}
+
+.world-card.locked {
+    opacity: 0.55;
+}
+
+.world-icon {
+    font-size: 35px;
+}
+
+.world-card strong {
+    font-size: 13px;
+    letter-spacing: 1px;
+}
+
+.world-card small {
+    color: #9fc9eb;
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+#back-button {
+    padding: 12px 40px;
+    font-size: 15px;
+    background: #354d65;
+}
+
+/* GAME HUD */
+
 #hud {
+    display: none;
     position: absolute;
     top: 20px;
     left: 20px;
@@ -32,6 +170,26 @@ canvas {
     font-size: 28px;
     margin-bottom: 12px;
 }
+
+#hud p {
+    margin-top: 8px;
+    font-size: 15px;
+}
+
+@media (max-width: 500px) {
+    .world-grid {
+        gap: 8px;
+    }
+
+    .world-card {
+        min-height: 125px;
+    }
+
+    .world-card strong {
+        font-size: 10px;
+    }
+}
+
 
 #hud p {
     margin-top: 8px;
