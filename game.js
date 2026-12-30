@@ -330,35 +330,38 @@ function getTrackSidePosition(distance, sideOffset) {
 // TREES CLOSE TO THE ROAD
 // =====================================
 
+
 for (let distance = 8; distance < trackLength - 8; distance += 13) {
 
     // Left side
-    const left = getTrackSidePosition(distance, -11);
+    const left = getTrackSidePosition(distance, -15);
     createTree(left.position.x, left.position.z, 1.3);
 
     // Right side
-    const right = getTrackSidePosition(distance + 5, 11);
+    const right = getTrackSidePosition(distance + 5, 15);
     createTree(right.position.x, right.position.z, 1.3);
 
     // Additional smaller trees
-    const leftExtra = getTrackSidePosition(distance + 6, -15);
+    const leftExtra = getTrackSidePosition(distance + 6, -20);
     createTree(leftExtra.position.x, leftExtra.position.z, 0.9);
 
-    const rightExtra = getTrackSidePosition(distance + 10, 15);
+    const rightExtra = getTrackSidePosition(distance + 10, 20);
     createTree(rightExtra.position.x, rightExtra.position.z, 0.9);
 }
+
 
 // =====================================
 // EXTRA TREES FURTHER INTO THE COUNTRYSIDE
 // =====================================
 
-for (let i = 0; i < 100; i++) {
+
+for (let i = 0; i < 130; i++) {
 
     const distance = 8 + Math.random() * (trackLength - 16);
 
     const side = Math.random() < 0.5 ? -1 : 1;
 
-    const offset = side * (22 + Math.random() * 35);
+    const offset = side * (30 + Math.random() * 40);
 
     const location = getTrackSidePosition(distance, offset);
 
@@ -368,6 +371,7 @@ for (let i = 0; i < 100; i++) {
         1 + Math.random() * 0.5
     );
 }
+
 
 // =====================================
 // ROLLING HILLS IN THE DISTANCE
