@@ -7,10 +7,58 @@
     <title>PolyRacer</title>
     <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
+
     <div id="game-container"></div>
 
+    <!-- MAIN MENU -->
+    <div id="main-menu" class="screen">
+        <div class="menu-content">
+            <h1>POLYRACER</h1>
+            <p class="subtitle">RACE BEYOND LIMITS</p>
+
+            <button id="play-button">PLAY</button>
+            <p class="menu-version">EARLY DEVELOPMENT</p>
+        </div>
+    </div>
+
+    <!-- WORLD SELECTION -->
+    <div id="world-menu" class="screen hidden">
+        <div class="world-content">
+            <h1>SELECT YOUR WORLD</h1>
+            <p class="subtitle">CHOOSE WHERE TO RACE</p>
+
+            <div class="world-grid">
+                <button class="world-card available" id="countryside-button">
+                    <span class="world-icon">🌳</span>
+                    <strong>GREEN COUNTRYSIDE</strong>
+                    <small>AVAILABLE</small>
+                </button>
+
+                <div class="world-card locked">
+                    <span class="world-icon">🏜️</span>
+                    <strong>DESERT</strong>
+                    <small>COMING SOON</small>
+                </div>
+
+                <div class="world-card locked">
+                    <span class="world-icon">❄️</span>
+                    <strong>SNOW MOUNTAINS</strong>
+                    <small>COMING SOON</small>
+                </div>
+
+                <div class="world-card locked">
+                    <span class="world-icon">🏝️</span>
+                    <strong>TROPICAL ISLAND</strong>
+                    <small>COMING SOON</small>
+                </div>
+            </div>
+
+            <button id="back-button">BACK</button>
+        </div>
+    </div>
+
+    <!-- GAME HUD -->
     <div id="hud">
         <h1>POLYRACER</h1>
         <p id="speed">SPEED: 0 KM/H</p>
