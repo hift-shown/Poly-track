@@ -820,6 +820,7 @@ const timerDisplay = document.createElement('div');
 timerDisplay.textContent = 'TIME: 00:00.000';
 
 timerDisplay.style.position = 'absolute';
+timerDisplay.style.display = 'block';
 timerDisplay.style.top = '55px';
 timerDisplay.style.right = '20px';
 timerDisplay.style.color = 'white';
