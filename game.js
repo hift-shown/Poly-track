@@ -1,1 +1,273 @@
 
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+
+// =====================================
+// INITIALIZATION
+// =====================================
+
+const container = document.getElementById('game-container');
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87ceeb);
+scene.fog = new THREE.Fog(0x87ceeb, 100, 350);
+
+const camera = new THREE.PerspectiveCamera(
+    75,
+    window.innerWidth / window.innerHeight,
+    0.1,
+    1000
+);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+container.appendChild(renderer.domElement);
+
+// =====================================
+// LIGHTING
+// =====================================
+
+const sunlight = new THREE.DirectionalLight(0xffffff, 2);
+sunlight.position.set(-20, 40, -10);
+sunlight.castShadow = true;
+scene.add(sunlight);
+
+scene.add(new THREE.HemisphereLight(
+    0xffffff,
+    0x557744,
+    1.5
+));
+
+// =====================================
+// ENVIRONMENT
+// =====================================
+
+// Grass
+const grass = new THREE.Mesh(
+    new THREE.PlaneGeometry(1000, 1000),
+    new THREE.MeshStandardMaterial({ color: 0x41964a })
+);
+
+grass.rotation.x = -Math.PI / 2;
+grass.position.y = -0.05;
+scene.add(grass);
+
+// Road
+const road = new THREE.Mesh(
+    new THREE.PlaneGeometry(14, 500),
+    new THREE.MeshStandardMaterial({ color: 0x44444a })
+);
+
+road.rotation.x = -Math.PI / 2;
+road.position.set(0, 0, 100);
+road.receiveShadow = true;
+scene.add(road);
+
+// Road edges
+for (const x of [-6.8, 6.8]) {
+    const edge = new THREE.Mesh(
+        new THREE.BoxGeometry(0.2, 0.08, 500),
+        new THREE.MeshStandardMaterial({ color: 0xffffff })
+    );
+
+    edge.position.set(x, 0.04, 100);
+    scene.add(edge);
+}
+
+// Lane markings
+for (let z = -140; z < 350; z += 15) {
+    const marking = new THREE.Mesh(
+        new THREE.BoxGeometry(0.15, 0.04, 6),
+        new THREE.MeshStandardMaterial({ color: 0xffffff })
+    );
+
+    marking.position.set(0, 0.04, z);
+    scene.add(marking);
+}
+
+// =====================================
+// PLAYER CAR
+// =====================================
+
+const car = new THREE.Group();
+scene.add(car);
+
+function createCarPart(width, height, depth, color, x, y, z) {
+    const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(width, height, depth),
+        new THREE.MeshStandardMaterial({ color })
+    );
+
+    mesh.position.set(x, y, z);
+    mesh.castShadow = true;
+    car.add(mesh);
+
+    return mesh;
+}
+
+// Main body
+createCarPart(1.8, 0.6, 3.2, 0x1769ff, 0, 0.8, 0);
+
+// Cabin
+createCarPart(1.35, 0.75, 1.5, 0x1045a0, 0, 1.4, -0.2);
+
+// Windshield
+createCarPart(1.2, 0.45, 0.08, 0x9bd9f5, 0, 1.45, 0.57);
+
+// Wheels
+const wheels = [];
+
+for (const x of [-0.95, 0.95]) {
+    for (const z of [-1, 1]) {
+        const wheel = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.38, 0.38, 0.25, 12),
+            new THREE.MeshStandardMaterial({ color: 0x151515 })
+        );
+
+        wheel.rotation.z = Math.PI / 2;
+        wheel.position.set(x, 0.4, z);
+        wheel.castShadow = true;
+
+        car.add(wheel);
+        wheels.push(wheel);
+    }
+}
+
+// Car starting position
+car.position.set(0, 0, 0);
+
+// =====================================
+// DRIVING SETTINGS
+// =====================================
+
+let speed = 0;
+
+const maxSpeed = 45;
+const acceleration = 20;
+const braking = 35;
+const friction = 8;
+const steeringSpeed = 9;
+
+const keys = {};
+
+window.addEventListener('keydown', (event) => {
+    keys[event.key.toLowerCase()] = true;
+
+    if (event.key.startsWith('Arrow')) {
+        event.preventDefault();
+    }
+});
+
+window.addEventListener('keyup', (event) => {
+    keys[event.key.toLowerCase()] = false;
+});
+
+// =====================================
+// GAME UPDATE
+// =====================================
+
+const clock = new THREE.Clock();
+
+function update(dt) {
+
+    // Acceleration
+    if (keys['w'] || keys['arrowup']) {
+        speed += acceleration * dt;
+    }
+
+    // Braking
+    else if (keys['s'] || keys['arrowdown']) {
+        speed -= braking * dt;
+    }
+
+    // Natural friction
+    else {
+        speed -= friction * dt;
+    }
+
+    speed = THREE.MathUtils.clamp(speed, 0, maxSpeed);
+
+    // Steering
+    let steering = 0;
+
+    if (keys['a'] || keys['arrowleft']) {
+        steering = -1;
+    }
+
+    if (keys['d'] || keys['arrowright']) {
+        steering = 1;
+    }
+
+    car.position.x += steering * steeringSpeed * dt *
+        (0.3 + speed / maxSpeed);
+
+    car.position.x = THREE.MathUtils.clamp(
+        car.position.x, -5, 5
+    );
+
+    // Car body turns slightly when steering
+    car.rotation.y = THREE.MathUtils.lerp(
+        car.rotation.y,
+        -steering * 0.2,
+        Math.min(1, dt * 5)
+    );
+
+    // Move forward
+    car.position.z += speed * dt;
+
+    // Rotate wheels
+    for (const wheel of wheels) {
+        wheel.rotation.x += speed * dt;
+    }
+
+    // Third-person camera
+    const targetCamera = new THREE.Vector3(
+        car.position.x * 0.7,
+        6,
+        car.position.z - 11
+    );
+
+    camera.position.lerp(
+        targetCamera,
+        Math.min(1, dt * 4)
+    );
+
+    camera.lookAt(
+        car.position.x,
+        1,
+        car.position.z + 7
+    );
+
+    // Speed display
+    document.getElementById('speed').textContent =
+        `SPEED: ${Math.round(speed * 3.6)} KM/H`;
+}
+
+// =====================================
+// MAIN LOOP
+// =====================================
+
+function animate() {
+    requestAnimationFrame(animate);
+
+    const dt = Math.min(clock.getDelta(), 0.05);
+
+    update(dt);
+    renderer.render(scene, camera);
+}
+
+animate();
+
+// =====================================
+// WINDOW RESIZE
+// =====================================
+
+window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(window.innerWidth, window.innerHeight);
+});
