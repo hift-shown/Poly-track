@@ -771,8 +771,34 @@ function update(dt) {
 
     document.getElementById('speed').textContent =
         `SPEED: ${Math.round(speed * 3.6)} KM/H`;
-}
+// =====================================
+// UPDATE RACE TIMER
+// =====================================
 
+// Start when the car moves even slightly
+    if (
+        !raceTimerStarted &&
+        car.position.distanceToSquared(raceStartPosition) > 0
+    ) {
+        raceTimerStarted = true;
+        raceStartTime = performance.now();
+    }
+
+// Display elapsed time
+    if (raceTimerStarted) {
+
+        const elapsedTime = performance.now() - raceStartTime;
+
+        const minutes = Math.floor(elapsedTime / 60000);
+        const seconds = Math.floor((elapsedTime % 60000) / 1000);
+        const milliseconds = Math.floor(elapsedTime % 1000);
+
+        timerDisplay.textContent =
+            `TIME: ${String(minutes).padStart(2, '0')}:` +
+            `${String(seconds).padStart(2, '0')}.` +
+            `${String(milliseconds).padStart(3, '0')}`;
+    }
+}
 
 // =====================================
 // MENU SYSTEM
@@ -783,6 +809,29 @@ let gameStarted = false;
 const mainMenu = document.getElementById('main-menu');
 const worldMenu = document.getElementById('world-menu');
 const hud = document.getElementById('hud');
+// =====================================
+// RACE TIMER
+// =====================================
+
+let raceTimerStarted = false;
+let raceStartTime = 0;
+let raceStartPosition = new THREE.Vector3();
+
+const timerDisplay = document.createElement('div');
+
+timerDisplay.textContent = 'TIME: 00:00.000';
+
+timerDisplay.style.position = 'absolute';
+timerDisplay.style.top = '55px';
+timerDisplay.style.right = '20px';
+timerDisplay.style.color = 'white';
+timerDisplay.style.fontSize = '24px';
+timerDisplay.style.fontWeight = 'bold';
+timerDisplay.style.fontFamily = 'Arial, sans-serif';
+timerDisplay.style.textShadow = '2px 2px 4px black';
+timerDisplay.style.zIndex = '100';
+
+hud.appendChild(timerDisplay);
 
 // Initial camera position
 camera.position.set(0, 6, -31);
@@ -804,6 +853,13 @@ document.getElementById('back-button').addEventListener('click', () => {
 document.getElementById('countryside-button').addEventListener('click', () => {
     worldMenu.classList.add('hidden');
     hud.style.display = 'block';
+
+    raceTimerStarted = false;
+    raceStartTime = 0;
+    raceStartPosition.copy(car.position);
+
+    timerDisplay.textContent = 'TIME: 00:00.000';
+
     gameStarted = true;
 });
 
