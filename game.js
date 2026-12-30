@@ -88,6 +88,7 @@ for (let z = -140; z < 350; z += 15) {
     scene.add(marking);
 }
 
+
 // =====================================
 // PLAYER CAR
 // =====================================
@@ -95,50 +96,143 @@ for (let z = -140; z < 350; z += 15) {
 const car = new THREE.Group();
 scene.add(car);
 
-function createCarPart(width, height, depth, color, x, y, z) {
+// Materials
+const bluePaint = new THREE.MeshStandardMaterial({
+    color: 0x0878ff,
+    metalness: 0.45,
+    roughness: 0.3
+});
+
+const darkBlue = new THREE.MeshStandardMaterial({
+    color: 0x064080,
+    metalness: 0.3,
+    roughness: 0.35
+});
+
+const glass = new THREE.MeshStandardMaterial({
+    color: 0x162c42,
+    metalness: 0.5,
+    roughness: 0.15
+});
+
+const black = new THREE.MeshStandardMaterial({
+    color: 0x111111,
+    roughness: 0.8
+});
+
+const silver = new THREE.MeshStandardMaterial({
+    color: 0xaaaaaa,
+    metalness: 0.8,
+    roughness: 0.25
+});
+
+const headlights = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    emissive: 0xffffff,
+    emissiveIntensity: 0.5
+});
+
+const taillights = new THREE.MeshStandardMaterial({
+    color: 0xff1111,
+    emissive: 0xff0000,
+    emissiveIntensity: 0.5
+});
+
+// Helper function
+function addPart(width, height, depth, material, x, y, z) {
     const mesh = new THREE.Mesh(
         new THREE.BoxGeometry(width, height, depth),
-        new THREE.MeshStandardMaterial({ color })
+        material
     );
 
     mesh.position.set(x, y, z);
     mesh.castShadow = true;
+    mesh.receiveShadow = true;
     car.add(mesh);
 
     return mesh;
 }
 
 // Main body
-createCarPart(1.8, 0.6, 3.2, 0x1769ff, 0, 0.8, 0);
+addPart(1.9, 0.55, 3.5, bluePaint, 0, 0.75, 0);
+
+// Front hood
+addPart(1.8, 0.25, 1.1, bluePaint, 0, 1.05, 1.15);
+
+// Rear body
+addPart(1.8, 0.3, 0.8, bluePaint, 0, 1.0, -1.3);
 
 // Cabin
-createCarPart(1.35, 0.75, 1.5, 0x1045a0, 0, 1.4, -0.2);
+addPart(1.45, 0.7, 1.65, darkBlue, 0, 1.35, -0.15);
 
-// Windshield
-createCarPart(1.2, 0.45, 0.08, 0x9bd9f5, 0, 1.45, 0.57);
+// Windows
+addPart(1.3, 0.48, 0.04, glass, 0, 1.45, 0.69);
+
+// Rear window
+addPart(1.3, 0.42, 0.04, glass, 0, 1.43, -0.98);
+
+// Side windows
+for (const x of [-0.74, 0.74]) {
+    addPart(0.04, 0.43, 1.0, glass, x, 1.42, -0.12);
+}
+
+// Front bumper
+addPart(1.85, 0.18, 0.18, black, 0, 0.52, 1.78);
+
+// Rear bumper
+addPart(1.85, 0.18, 0.18, black, 0, 0.52, -1.78);
+
+// Headlights
+for (const x of [-0.65, 0.65]) {
+    addPart(0.35, 0.16, 0.08, headlights, x, 0.91, 1.78);
+}
+
+// Taillights
+for (const x of [-0.65, 0.65]) {
+    addPart(0.35, 0.16, 0.08, taillights, x, 0.91, -1.78);
+}
+
+// Rear spoiler supports
+for (const x of [-0.65, 0.65]) {
+    addPart(0.12, 0.35, 0.12, black, x, 1.3, -1.5);
+}
+
+// Rear spoiler
+addPart(2.0, 0.12, 0.4, black, 0, 1.48, -1.5);
 
 // Wheels
 const wheels = [];
 
-for (const x of [-0.95, 0.95]) {
-    for (const z of [-1, 1]) {
-        const wheel = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.38, 0.38, 0.25, 12),
-            new THREE.MeshStandardMaterial({ color: 0x151515 })
+for (const x of [-0.98, 0.98]) {
+    for (const z of [-1.1, 1.1]) {
+
+        const wheelGroup = new THREE.Group();
+        wheelGroup.position.set(x, 0.4, z);
+        car.add(wheelGroup);
+
+        const tyre = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.38, 0.38, 0.28, 12),
+            black
         );
 
-        wheel.rotation.z = Math.PI / 2;
-        wheel.position.set(x, 0.4, z);
-        wheel.castShadow = true;
+        tyre.rotation.z = Math.PI / 2;
+        tyre.castShadow = true;
+        wheelGroup.add(tyre);
 
-        car.add(wheel);
-        wheels.push(wheel);
+        const rim = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.2, 0.2, 0.3, 12),
+            silver
+        );
+
+        rim.rotation.z = Math.PI / 2;
+        wheelGroup.add(rim);
+
+        wheels.push(wheelGroup);
     }
 }
 
-// Car starting position
+// Starting position
 car.position.set(0, 0, 0);
-
 // =====================================
 // DRIVING SETTINGS
 // =====================================
