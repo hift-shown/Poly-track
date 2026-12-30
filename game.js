@@ -89,6 +89,143 @@ for (let z = -140; z < 350; z += 15) {
 }
 
 
+ // =====================================
+ // COUNTRYSIDE ENVIRONMENT
+ // =====================================
+
+// Environment materials
+const treeGreen = new THREE.MeshStandardMaterial({
+    color: 0x176b35,
+    flatShading: true
+});
+
+const treeLight = new THREE.MeshStandardMaterial({
+    color: 0x319447,
+    flatShading: true
+});
+
+const trunkBrown = new THREE.MeshStandardMaterial({
+    color: 0x684326,
+    flatShading: true
+});
+
+const rockMaterial = new THREE.MeshStandardMaterial({
+    color: 0x777c78,
+    flatShading: true
+});
+
+const hillMaterial = new THREE.MeshStandardMaterial({
+    color: 0x367d3e,
+    flatShading: true
+});
+
+// Create a low-poly pine tree
+function createTree(x, z, scale = 1) {
+    const tree = new THREE.Group();
+
+    const trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.18, 0.25, 1.4, 6),
+        trunkBrown
+    );
+
+    trunk.position.y = 0.7;
+    tree.add(trunk);
+
+    const lowerLeaves = new THREE.Mesh(
+        new THREE.ConeGeometry(1.2, 2.2, 7),
+        treeGreen
+    );
+
+    lowerLeaves.position.y = 2;
+    tree.add(lowerLeaves);
+
+    const upperLeaves = new THREE.Mesh(
+        new THREE.ConeGeometry(0.85, 1.8, 7),
+        treeLight
+    );
+
+    upperLeaves.position.y = 3;
+    tree.add(upperLeaves);
+
+    tree.position.set(x, 0, z);
+    tree.scale.setScalar(scale);
+
+    tree.traverse((part) => {
+        if (part.isMesh) {
+            part.castShadow = true;
+        }
+    });
+
+    scene.add(tree);
+}
+
+// Trees on both sides of the road
+for (let z = -25; z < 180; z += 12) {
+    createTree(-13 - Math.random() * 8, z, 0.8 + Math.random() * 0.6);
+    createTree(13 + Math.random() * 8, z + 5, 0.8 + Math.random() * 0.6);
+}
+
+// Additional distant trees
+for (let i = 0; i < 35; i++) {
+    const side = Math.random() < 0.5 ? -1 : 1;
+    const x = side * (25 + Math.random() * 35);
+    const z = -20 + Math.random() * 200;
+
+    createTree(x, z, 1 + Math.random() * 1.2);
+}
+
+// Rolling hills in the distance
+for (const side of [-1, 1]) {
+    for (let i = 0; i < 5; i++) {
+        const hill = new THREE.Mesh(
+            new THREE.SphereGeometry(1, 8, 6),
+            hillMaterial
+        );
+
+        hill.scale.set(
+            12 + Math.random() * 10,
+            5 + Math.random() * 5,
+            18 + Math.random() * 12
+        );
+
+        hill.position.set(
+            side * (40 + Math.random() * 15),
+            -2,
+            i * 40 - 20
+        );
+
+        scene.add(hill);
+    }
+}
+
+// Roadside rocks
+for (let i = 0; i < 20; i++) {
+    const side = Math.random() < 0.5 ? -1 : 1;
+
+    const rock = new THREE.Mesh(
+        new THREE.DodecahedronGeometry(
+            0.5 + Math.random() * 0.8,
+            0
+        ),
+        rockMaterial
+    );
+
+    rock.position.set(
+        side * (9 + Math.random() * 5),
+        0.35,
+        -20 + Math.random() * 190
+    );
+
+    rock.rotation.set(
+        Math.random(),
+        Math.random(),
+        Math.random()
+    );
+
+    rock.castShadow = true;
+    scene.add(rock);
+}
+
 // =====================================
 // PLAYER CAR
 // =====================================
