@@ -819,10 +819,10 @@ const timerDisplay = document.createElement('div');
 
 timerDisplay.textContent = 'TIME: 00:00.000';
 
-timerDisplay.style.position = 'absolute';
-timerDisplay.style.display = 'block';
-timerDisplay.style.top = '55px';
+timerDisplay.style.position = 'fixed';
+timerDisplay.style.top = '20px';
 timerDisplay.style.right = '20px';
+timerDisplay.style.display = 'none';
 timerDisplay.style.color = 'white';
 timerDisplay.style.fontSize = '24px';
 timerDisplay.style.fontWeight = 'bold';
@@ -830,7 +830,7 @@ timerDisplay.style.fontFamily = 'Arial, sans-serif';
 timerDisplay.style.textShadow = '2px 2px 4px black';
 timerDisplay.style.zIndex = '100';
 
-hud.appendChild(timerDisplay);
+document.body.appendChild(timerDisplay);
 
 // Initial camera position
 camera.position.set(0, 6, -31);
@@ -858,6 +858,7 @@ document.getElementById('countryside-button').addEventListener('click', () => {
     raceStartPosition.copy(car.position);
 
     timerDisplay.textContent = 'TIME: 00:00.000';
+    timerDisplay.style.display = 'block';
 
     gameStarted = true;
 });
