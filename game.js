@@ -209,9 +209,9 @@ function update(dt) {
     // Car body turns slightly when steering
     car.rotation.y = THREE.MathUtils.lerp(
         car.rotation.y,
-        -steering * 0.2,
+        steering * 0.2,
         Math.min(1, dt * 5)
-    );
+);
 
     // Move forward
     car.position.z += speed * dt;
