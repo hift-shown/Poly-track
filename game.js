@@ -334,18 +334,18 @@ function getTrackSidePosition(distance, sideOffset) {
 for (let distance = 8; distance < trackLength - 8; distance += 13) {
 
     // Left side
-    const left = getTrackSidePosition(distance, -15);
+    const left = getTrackSidePosition(distance, -25);
     createTree(left.position.x, left.position.z, 1.3);
 
     // Right side
-    const right = getTrackSidePosition(distance + 5, 15);
+    const right = getTrackSidePosition(distance + 5, 25);
     createTree(right.position.x, right.position.z, 1.3);
 
     // Additional smaller trees
-    const leftExtra = getTrackSidePosition(distance + 6, -20);
+    const leftExtra = getTrackSidePosition(distance + 6, -32);
     createTree(leftExtra.position.x, leftExtra.position.z, 0.9);
 
-    const rightExtra = getTrackSidePosition(distance + 10, 20);
+    const rightExtra = getTrackSidePosition(distance + 10, 32);
     createTree(rightExtra.position.x, rightExtra.position.z, 0.9);
 }
 
@@ -361,7 +361,7 @@ for (let i = 0; i < 130; i++) {
 
     const side = Math.random() < 0.5 ? -1 : 1;
 
-    const offset = side * (30 + Math.random() * 40);
+    const offset = side * (40 + Math.random() * 35);
 
     const location = getTrackSidePosition(distance, offset);
 
