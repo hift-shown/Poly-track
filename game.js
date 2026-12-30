@@ -300,29 +300,87 @@ function createTree(x, z, scale = 1) {
 }
 
 
- // Trees close to both sides of the road
-for (let z = -5; z < 190; z += 16) {
-    createTree(-10, z, 1.3);
-    createTree(10, z + 6, 1.3);
 
-    createTree(-12, z + 8, 0.9);
-    createTree(12, z + 2, 0.9);
+// =====================================
+// SCENERY PLACEMENT ALONG THE CURVED TRACK
+// =====================================
+
+// Get a position beside the track.
+// Positive sideOffset = right side.
+// Negative sideOffset = left side.
+function getTrackSidePosition(distance, sideOffset) {
+    const t = distance / trackLength;
+
+    const point = trackCurve.getPointAt(t);
+    const tangent = trackCurve.getTangentAt(t).normalize();
+
+    const side = new THREE.Vector3(
+        tangent.z,
+        0,
+        -tangent.x
+    );
+
+    return {
+        position: point.clone().addScaledVector(side, sideOffset),
+        tangent: tangent
+    };
 }
 
-// Extra trees further into the countryside
-for (let i = 0; i < 45; i++) {
+// =====================================
+// TREES CLOSE TO THE ROAD
+// =====================================
+
+for (let distance = 8; distance < trackLength - 8; distance += 13) {
+
+    // Left side
+    const left = getTrackSidePosition(distance, -11);
+    createTree(left.position.x, left.position.z, 1.3);
+
+    // Right side
+    const right = getTrackSidePosition(distance + 5, 11);
+    createTree(right.position.x, right.position.z, 1.3);
+
+    // Additional smaller trees
+    const leftExtra = getTrackSidePosition(distance + 6, -15);
+    createTree(leftExtra.position.x, leftExtra.position.z, 0.9);
+
+    const rightExtra = getTrackSidePosition(distance + 10, 15);
+    createTree(rightExtra.position.x, rightExtra.position.z, 0.9);
+}
+
+// =====================================
+// EXTRA TREES FURTHER INTO THE COUNTRYSIDE
+// =====================================
+
+for (let i = 0; i < 100; i++) {
+
+    const distance = 8 + Math.random() * (trackLength - 16);
+
     const side = Math.random() < 0.5 ? -1 : 1;
 
-    const x = side * (18 + Math.random() * 25);
-    const z = -5 + Math.random() * 200;
+    const offset = side * (22 + Math.random() * 35);
 
-    createTree(x, z, 1 + Math.random() * 0.5);
+    const location = getTrackSidePosition(distance, offset);
+
+    createTree(
+        location.position.x,
+        location.position.z,
+        1 + Math.random() * 0.5
+    );
 }
 
+// =====================================
+// ROLLING HILLS IN THE DISTANCE
+// =====================================
 
-// Rolling hills in the distance
-for (const side of [-1, 1]) {
-    for (let i = 0; i < 5; i++) {
+for (let distance = 15; distance < trackLength - 10; distance += 40) {
+
+    for (const side of [-1, 1]) {
+
+        const offset = side * (55 + Math.random() * 20);
+
+        const location = getTrackSidePosition(distance, offset);
+
         const hill = new THREE.Mesh(
             new THREE.SphereGeometry(1, 8, 6),
             hillMaterial
@@ -335,18 +393,33 @@ for (const side of [-1, 1]) {
         );
 
         hill.position.set(
-            side * (40 + Math.random() * 15),
+            location.position.x,
             -2,
-            i * 40 - 20
+            location.position.z
+        );
+
+        hill.rotation.y = Math.atan2(
+            location.tangent.x,
+            location.tangent.z
         );
 
         scene.add(hill);
     }
 }
 
-// Roadside rocks
-for (let i = 0; i < 20; i++) {
+// =====================================
+// ROADSIDE ROCKS
+// =====================================
+
+for (let i = 0; i < 55; i++) {
+
+    const distance = 8 + Math.random() * (trackLength - 16);
+
     const side = Math.random() < 0.5 ? -1 : 1;
+
+    const offset = side * (9.5 + Math.random() * 4);
+
+    const location = getTrackSidePosition(distance, offset);
 
     const rock = new THREE.Mesh(
         new THREE.DodecahedronGeometry(
@@ -357,9 +430,9 @@ for (let i = 0; i < 20; i++) {
     );
 
     rock.position.set(
-        side * (9 + Math.random() * 5),
+        location.position.x,
         0.35,
-        -20 + Math.random() * 190
+        location.position.z
     );
 
     rock.rotation.set(
