@@ -798,6 +798,7 @@ if (raceTimerStarted) {
         `${String(seconds).padStart(2, '0')}.` +
         `${String(milliseconds).padStart(3, '0')}`;
 }
+}
 // =====================================
 // MENU SYSTEM
 // =====================================
