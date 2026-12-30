@@ -55,39 +55,179 @@ grass.rotation.x = -Math.PI / 2;
 grass.position.y = -0.05;
 scene.add(grass);
 
-// Road
-const road = new THREE.Mesh(
-    new THREE.PlaneGeometry(14, 500),
-    new THREE.MeshStandardMaterial({ color: 0x44444a })
+// =====================================
+// CURVED TRACK SYSTEM
+// =====================================
+
+// Points defining the track's shape.
+// The road smoothly curves through these points.
+const trackPoints = [
+    new THREE.Vector3(0, 0, -20),
+    new THREE.Vector3(0, 0, 30),
+    new THREE.Vector3(0, 0, 75),
+    new THREE.Vector3(18, 0, 115),
+    new THREE.Vector3(32, 0, 155),
+    new THREE.Vector3(25, 0, 185),
+    new THREE.Vector3(0, 0, 210),
+    new THREE.Vector3(-25, 0, 240),
+    new THREE.Vector3(-30, 0, 275),
+    new THREE.Vector3(-12, 0, 305),
+    new THREE.Vector3(15, 0, 330),
+    new THREE.Vector3(18, 0, 370),
+    new THREE.Vector3(0, 0, 410)
+];
+
+const trackCurve = new THREE.CatmullRomCurve3(
+    trackPoints,
+    false,
+    'catmullrom',
+    0.5
 );
 
-road.rotation.x = -Math.PI / 2;
-road.position.set(0, 0, 100);
-road.receiveShadow = true;
-scene.add(road);
+const trackLength = trackCurve.getLength();
+const trackWidth = 14;
+
+// Road material
+const roadMaterial = new THREE.MeshStandardMaterial({
+    color: 0x44444a,
+    roughness: 0.9,
+    side: THREE.DoubleSide
+});
+
+// Generate the road surface
+function createRoad() {
+    const vertices = [];
+    const indices = [];
+
+    const segments = 600;
+    const halfWidth = trackWidth / 2;
+
+    for (let i = 0; i <= segments; i++) {
+        const t = i / segments;
+
+        const point = trackCurve.getPointAt(t);
+        const tangent = trackCurve.getTangentAt(t).normalize();
+
+        const side = new THREE.Vector3(
+            tangent.z,
+            0,
+            -tangent.x
+        );
+
+        const left = point.clone().addScaledVector(side, -halfWidth);
+        const right = point.clone().addScaledVector(side, halfWidth);
+
+        vertices.push(
+            left.x, 0.02, left.z,
+            right.x, 0.02, right.z
+        );
+
+        if (i < segments) {
+            const a = i * 2;
+
+            indices.push(
+                a, a + 2, a + 1,
+                a + 2, a + 3, a + 1
+            );
+        }
+    }
+
+    const geometry = new THREE.BufferGeometry();
+
+    geometry.setAttribute(
+        'position',
+        new THREE.Float32BufferAttribute(vertices, 3)
+    );
+
+    geometry.setIndex(indices);
+    geometry.computeVertexNormals();
+
+    const road = new THREE.Mesh(geometry, roadMaterial);
+
+    road.receiveShadow = true;
+    scene.add(road);
+}
+
+createRoad();
 
 // Road edges
-for (const x of [-6.8, 6.8]) {
-    const edge = new THREE.Mesh(
-        new THREE.BoxGeometry(0.2, 0.08, 500),
-        new THREE.MeshStandardMaterial({ color: 0xffffff })
+function createRoadEdges() {
+    const leftPoints = [];
+    const rightPoints = [];
+
+    const segments = 600;
+
+    for (let i = 0; i <= segments; i++) {
+        const t = i / segments;
+
+        const point = trackCurve.getPointAt(t);
+        const tangent = trackCurve.getTangentAt(t).normalize();
+
+        const side = new THREE.Vector3(
+            tangent.z,
+            0,
+            -tangent.x
+        );
+
+        const left = point.clone().addScaledVector(side, -6.8);
+        const right = point.clone().addScaledVector(side, 6.8);
+
+        leftPoints.push(new THREE.Vector3(left.x, 0.08, left.z));
+        rightPoints.push(new THREE.Vector3(right.x, 0.08, right.z));
+    }
+
+    const edgeMaterial = new THREE.LineBasicMaterial({
+        color: 0xffffff
+    });
+
+    const leftEdge = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(leftPoints),
+        edgeMaterial
     );
 
-    edge.position.set(x, 0.04, 100);
-    scene.add(edge);
-}
-
-// Lane markings
-for (let z = -140; z < 350; z += 15) {
-    const marking = new THREE.Mesh(
-        new THREE.BoxGeometry(0.15, 0.04, 6),
-        new THREE.MeshStandardMaterial({ color: 0xffffff })
+    const rightEdge = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(rightPoints),
+        edgeMaterial
     );
 
-    marking.position.set(0, 0.04, z);
-    scene.add(marking);
+    scene.add(leftEdge, rightEdge);
 }
 
+createRoadEdges();
+
+// Dashed centre line
+function createLaneMarkings() {
+    const spacing = 15;
+
+    for (let distance = 5; distance < trackLength; distance += spacing) {
+        const t = distance / trackLength;
+
+        const point = trackCurve.getPointAt(t);
+        const tangent = trackCurve.getTangentAt(t);
+
+        const marking = new THREE.Mesh(
+            new THREE.BoxGeometry(0.15, 0.04, 6),
+            new THREE.MeshStandardMaterial({
+                color: 0xffffff
+            })
+        );
+
+        marking.position.set(
+            point.x,
+            0.07,
+            point.z
+        );
+
+        marking.rotation.y = Math.atan2(
+            tangent.x,
+            tangent.z
+        );
+
+        scene.add(marking);
+    }
+}
+
+createLaneMarkings();
 
  // =====================================
  // COUNTRYSIDE ENVIRONMENT
