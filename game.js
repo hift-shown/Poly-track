@@ -515,12 +515,24 @@ for (const x of [-0.98, 0.98]) {
 }
 
 // Starting position
-car.position.set(0, 0, 0);
+const startingPoint = trackCurve.getPointAt(0);
+
+car.position.set(
+    startingPoint.x,
+    0,
+    startingPoint.z
+);
 // =====================================
 // DRIVING SETTINGS
 // =====================================
 
 let speed = 0;
+
+// Distance travelled along the track
+let trackDistance = 0;
+
+// How far the car is from the centre of the road
+let lateralOffset = 0;
 
 const maxSpeed = 45;
 const acceleration = 20;
@@ -550,59 +562,117 @@ const clock = new THREE.Clock();
 
 function update(dt) {
 
-    // Acceleration
+    // =====================================
+    // ACCELERATION AND BRAKING
+    // =====================================
     if (keys['w'] || keys['arrowup']) {
         speed += acceleration * dt;
     }
-
-    // Braking
     else if (keys['s'] || keys['arrowdown']) {
         speed -= braking * dt;
     }
-
-    // Natural friction
     else {
         speed -= friction * dt;
     }
 
     speed = THREE.MathUtils.clamp(speed, 0, maxSpeed);
 
-    // Steering
+    // =====================================
+    // STEERING
+    // =====================================
+
     let steering = 0;
+
     if (keys['a'] || keys['arrowleft']) {
-    steering = 1;
-    }
-    if (keys['d'] || keys['arrowright']) {
-    steering = -1;
+        steering = 1;
     }
 
-    car.position.x += steering * steeringSpeed * dt *
+    if (keys['d'] || keys['arrowright']) {
+        steering = -1;
+    }
+
+    // Steering becomes more responsive at higher speeds
+    lateralOffset += steering * steeringSpeed * dt *
         (0.3 + speed / maxSpeed);
 
-    car.position.x = THREE.MathUtils.clamp(
-        car.position.x, -5, 5
+    // Keep the car within the road boundaries
+    lateralOffset = THREE.MathUtils.clamp(
+        lateralOffset,
+        -5.5,
+        5.5
     );
 
-    // Car body turns slightly when steering
+    // =====================================
+    // MOVE ALONG THE TRACK
+    // =====================================
+
+    trackDistance += speed * dt;
+
+    // Stop at the end of the track for now
+    if (trackDistance >= trackLength - 3) {
+        trackDistance = trackLength - 3;
+        speed = 0;
+    }
+
+    const progress = trackDistance / trackLength;
+
+    // Get the road's position and direction
+    const trackPosition = trackCurve.getPointAt(progress);
+
+    const trackTangent = trackCurve
+        .getTangentAt(progress)
+        .normalize();
+
+    // Calculate the sideways direction of the road
+    const side = new THREE.Vector3(
+        trackTangent.z,
+        0,
+        -trackTangent.x
+    );
+
+    // Place the car on the road
+    const carPosition = trackPosition.clone().addScaledVector(
+        side,
+        lateralOffset
+    );
+
+    car.position.set(
+        carPosition.x,
+        0,
+        carPosition.z
+    );
+
+    // =====================================
+    // CAR ROTATION
+    // =====================================
+
+    const roadAngle = Math.atan2(
+        trackTangent.x,
+        trackTangent.z
+    );
+
     car.rotation.y = THREE.MathUtils.lerp(
         car.rotation.y,
-        steering * 0.2,
+        roadAngle + steering * 0.08,
         Math.min(1, dt * 5)
-);
+    );
 
-    // Move forward
-    car.position.z += speed * dt;
+    // =====================================
+    // WHEEL ROTATION
+    // =====================================
 
-    // Rotate wheels
     for (const wheel of wheels) {
         wheel.rotation.x += speed * dt;
     }
 
-    // Third-person camera
+    // =====================================
+    // THIRD-PERSON CAMERA
+    // =====================================
+
     const targetCamera = new THREE.Vector3(
-        car.position.x * 0.7,
+        car.position.x - trackTangent.x * 11,
         6,
-        car.position.z - 11
+        car.position.z - trackTangent.z * 11
     );
 
     camera.position.lerp(
@@ -610,13 +680,18 @@ function update(dt) {
         Math.min(1, dt * 4)
     );
 
-    camera.lookAt(
-        car.position.x,
+    const lookTarget = new THREE.Vector3(
+        car.position.x + trackTangent.x * 7,
         1,
-        car.position.z + 7
+        car.position.z + trackTangent.z * 7
     );
 
-    // Speed display
+    camera.lookAt(lookTarget);
+
+    // =====================================
+    // SPEED DISPLAY
+    // =====================================
+
     document.getElementById('speed').textContent =
         `SPEED: ${Math.round(speed * 3.6)} KM/H`;
 }
@@ -633,8 +708,8 @@ const worldMenu = document.getElementById('world-menu');
 const hud = document.getElementById('hud');
 
 // Initial camera position
-camera.position.set(0, 6, -11);
-camera.lookAt(0, 1, 7);
+camera.position.set(0, 6, -31);
+camera.lookAt(0, 1, -13);
 
 // PLAY button
 document.getElementById('play-button').addEventListener('click', () => {
