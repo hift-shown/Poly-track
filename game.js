@@ -159,20 +159,26 @@ function createTree(x, z, scale = 1) {
     scene.add(tree);
 }
 
-// Trees on both sides of the road
-for (let z = -25; z < 180; z += 12) {
-    createTree(-13 - Math.random() * 8, z, 0.8 + Math.random() * 0.6);
-    createTree(13 + Math.random() * 8, z + 5, 0.8 + Math.random() * 0.6);
+
+ // Trees close to both sides of the road
+for (let z = -5; z < 190; z += 16) {
+    createTree(-10, z, 1.3);
+    createTree(10, z + 6, 1.3);
+
+    createTree(-12, z + 8, 0.9);
+    createTree(12, z + 2, 0.9);
 }
 
-// Additional distant trees
-for (let i = 0; i < 35; i++) {
+// Extra trees further into the countryside
+for (let i = 0; i < 45; i++) {
     const side = Math.random() < 0.5 ? -1 : 1;
-    const x = side * (25 + Math.random() * 35);
-    const z = -20 + Math.random() * 200;
 
-    createTree(x, z, 1 + Math.random() * 1.2);
+    const x = side * (18 + Math.random() * 25);
+    const z = -5 + Math.random() * 200;
+
+    createTree(x, z, 1 + Math.random() * 0.5);
 }
+
 
 // Rolling hills in the distance
 for (const side of [-1, 1]) {
